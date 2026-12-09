@@ -1,0 +1,79 @@
+
+const History = {
+    getStats() {
+        const trades = window.Trading?.trades || [];
+
+        const settled = trades.filter(trade =>
+            ['WON', 'LOST'].includes(trade.status)
+        );
+
+        const wins = settled.filter(trade =>
+            trade.status === 'WON'
+        ).length;
+
+        const losses = settled.filter(trade =>
+            trade.status === 'LOST'
+        ).length;
+
+        const profit = settled.reduce(
+            (total, trade) => total + Number(trade.profit || 0),
+            0
+        );
+
+        const winRate = settled.length
+            ? (wins / settled.length) * 100
+            : 0;
+
+        return {
+            totalTrades: trades.length,
+            settledTrades: settled.length,
+            wins,
+            losses,
+            profit,
+            winRate
+        };
+    },
+
+    render() {
+        const stats = this.getStats();
+
+        const fields = {
+            'history-total': stats.totalTrades,
+            'history-wins': stats.wins,
+            'history-losses': stats.losses,
+            'history-profit': stats.profit.toFixed(2),
+            'history-winrate': stats.winRate.toFixed(1) + '%'
+        };
+
+        Object.entries(fields).forEach(([id, value]) => {
+            const element = document.getElementById(id);
+            if (element) element.textContent = value;
+        });
+    },
+
+    clear() {
+        if (!confirm('Clear all paper trading history?')) return;
+
+        if (window.Trading) {
+            window.Trading.trades = [];
+            window.Trading.save();
+            window.Trading.renderHistory();
+        }
+
+        this.render();
+    }
+};
+
+window.History = History;
+
+document.addEventListener('DOMContentLoaded', () => {
+    History.render();
+
+    window.addEventListener('storage', () => {
+        History.render();
+    });
+
+    window.addEventListener('deriv:tick', () => {
+        History.render();
+    });
+});
