@@ -1,0 +1,123 @@
+
+const Market = {
+    socket: null,
+    reconnectTimer: null,
+    activeSymbol: 'R_100',
+    subscribed: false,
+
+    connect() {
+        if (this.socket &&
+            this.socket.readyState === WebSocket.OPEN) {
+            return;
+        }
+
+        this.setStatus('Connecting...');
+
+        this.socket = new WebSocket(
+            'wss://ws.derivws.com/websockets/v3?app_id=1089'
+        );
+
+        this.socket.onopen = () => {
+            this.setStatus('Connected');
+            this.subscribe(this.activeSymbol);
+        };
+
+        this.socket.onmessage = (event) => {
+            const data = JSON.parse(event.data);
+
+            if (data.error) {
+                console.error('Deriv error:', data.error.message);
+                this.setStatus('Market error');
+                return;
+            }
+
+            if (data.tick) {
+                this.updatePrice(data.tick);
+            }
+        };
+
+        this.socket.onerror = (error) => {
+            console.error('Market connection error:', error);
+            this.setStatus('Connection error');
+        };
+
+        this.socket.onclose = () => {
+            this.subscribed = false;
+            this.setStatus('Disconnected');
+
+            clearTimeout(this.reconnectTimer);
+            this.reconnectTimer = setTimeout(
+                () => this.connect(),
+                5000
+            );
+        };
+    },
+
+    subscribe(symbol) {
+        this.activeSymbol = symbol;
+        this.subscribed = false;
+
+        if (!this.socket ||
+            this.socket.readyState !== WebSocket.OPEN) {
+            this.connect();
+            return;
+        }
+
+        this.socket.send(JSON.stringify({
+            ticks: symbol,
+            subscribe: 1
+        }));
+
+        this.subscribed = true;
+    },
+
+    updatePrice(tick) {
+        const price = Number(tick.quote);
+
+        const priceElement = document.getElementById('market-price');
+        const symbolElement = document.getElementById('market-symbol');
+        const timeElement = document.getElementById('market-time');
+
+        if (priceElement) {
+            priceElement.textContent = price.toFixed(2);
+        }
+
+        if (symbolElement) {
+            symbolElement.textContent = tick.symbol;
+        }
+
+        if (timeElement) {
+            timeElement.textContent =
+                new Date(tick.epoch * 1000).toLocaleTimeString();
+        }
+
+        window.dispatchEvent(new CustomEvent('deriv:tick', {
+            detail: tick
+        }));
+    },
+
+    setStatus(status) {
+        const element = document.getElementById('connection-status');
+
+        if (element) {
+            element.textContent = status;
+        }
+    },
+
+    disconnect() {
+        clearTimeout(this.reconnectTimer);
+
+        if (this.socket) {
+            this.socket.close();
+            this.socket = null;
+        }
+
+        this.setStatus('Disconnected');
+    }
+};
+
+window.Market = Market;
+
+document.addEventListener('DOMContentLoaded', () => {
+    Market.connect();
+});
