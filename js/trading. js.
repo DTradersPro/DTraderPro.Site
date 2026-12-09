@@ -1,0 +1,119 @@
+
+const Trading = {
+    trades: [],
+
+    init() {
+        this.trades = JSON.parse(
+            localStorage.getItem('dtraderpro_trades') || '[]'
+        );
+
+        this.renderHistory();
+    },
+
+    placePaperTrade(direction, stake, duration) {
+        stake = Number(stake);
+        duration = Number(duration);
+
+        if (!['CALL', 'PUT'].includes(direction)) {
+            return this.notify('Choose Rise or Fall.');
+        }
+
+        if (!Number.isFinite(stake) || stake <= 0) {
+            return this.notify('Enter a valid stake.');
+        }
+
+        if (!Number.isFinite(duration) || duration < 1) {
+            return this.notify('Enter a valid duration.');
+        }
+
+        const trade = {
+            id: Date.now(),
+            symbol: Market?.activeSymbol || 'R_100',
+            direction,
+            stake,
+            duration,
+            entryPrice: null,
+            exitPrice: null,
+            status: 'PENDING',
+            profit: 0,
+            createdAt: new Date().toISOString()
+        };
+
+        this.trades.unshift(trade);
+        this.save();
+        this.renderHistory();
+
+        this.notify(
+            'Paper trade recorded. This does not place a real Deriv trade.'
+        );
+
+        return trade;
+    },
+
+    settlePaperTrade(id, exitPrice) {
+        const trade = this.trades.find(item => item.id === id);
+
+        if (!trade || trade.status !== 'PENDING') return;
+
+        trade.exitPrice = Number(exitPrice);
+
+        if (!Number.isFinite(trade.exitPrice) ||
+            !Number.isFinite(trade.entryPrice)) {
+            trade.status = 'CANCELLED';
+            trade.profit = 0;
+        } else {
+            const won = trade.direction === 'CALL'
+                ? trade.exitPrice > trade.entryPrice
+                : trade.exitPrice < trade.entryPrice;
+
+            trade.status = won ? 'WON' : 'LOST';
+
+            // Placeholder payout estimate, not a Deriv quote.
+            trade.profit = won ? trade.stake * 0.8 : -trade.stake;
+        }
+
+        this.save();
+        this.renderHistory();
+    },
+
+    save() {
+        localStorage.setItem(
+            'dtraderpro_trades',
+            JSON.stringify(this.trades)
+        );
+    },
+
+    renderHistory() {
+        const container = document.getElementById('trade-history');
+        if (!container) return;
+
+        if (!this.trades.length) {
+            container.innerHTML = '<p>No paper trades yet.</p>';
+            return;
+        }
+
+        container.innerHTML = this.trades.map(trade => `
+            <div class="trade-history-item">
+                <strong>${trade.direction}</strong>
+                <span>${trade.symbol}</span>
+                <span>${trade.stake.toFixed(2)} USD</span>
+                <span>${trade.status}</span>
+                <span>${trade.profit.toFixed(2)} USD</span>
+            </div>
+        `).join('');
+    },
+
+    notify(message) {
+        if (window.showToast) {
+            window.showToast(message);
+        } else {
+            alert(message);
+        }
+    }
+};
+
+window.Trading = Trading;
+
+document.addEventListener('DOMContentLoaded', () => {
+    Trading.init();
+});
