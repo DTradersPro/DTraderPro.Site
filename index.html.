@@ -1,0 +1,821 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0757c7">
+<title>DTraderPro | Trading Platform</title>
+<style>
+:root {
+  --blue:#0757c7;
+  --deep:#073b82;
+  --light:#eff5ff;
+  --white:#fff;
+  --text:#18263c;
+  --muted:#748198;
+  --green:#079b68;
+  --red:#e34b59;
+  --border:#e3eaf4;
+  --shadow:0 5px 22px rgba(20,55,100,.07);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:#f5f8fd;color:var(--text);
+  font-family:Inter,Arial,sans-serif;
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
+header{
+  height:66px;background:#fff;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 18px;position:sticky;top:0;z-index:10;
+}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;
+  font-size:20px;color:var(--blue)}
+.logo{
+  background:var(--blue);color:#fff;width:39px;height:39px;
+  border-radius:11px;display:grid;place-items:center;font-size:22px;
+}
+.header-right{display:flex;align-items:center;gap:10px}
+.status{font-size:12px;color:var(--green);font-weight:700}
+.pill{background:#e9f8f2;padding:7px 10px;border-radius:20px}
+.layout{display:flex;min-height:calc(100vh - 66px)}
+aside{
+  width:220px;background:#fff;border-right:1px solid var(--border);
+  padding:18px 12px;flex-shrink:0;
+}
+.nav-title{font-size:11px;color:#9aa6b8;font-weight:800;
+  letter-spacing:1px;padding:12px}
+.nav{
+  display:flex;align-items:center;gap:12px;padding:13px 12px;
+  margin-bottom:5px;border-radius:10px;color:#62718a;
+  font-size:14px;font-weight:650;text-decoration:none;cursor:pointer;
+}
+.nav.active,.nav:hover{background:var(--light);color:var(--blue)}
+.nav span:first-child{font-size:19px;width:24px}
+main{padding:22px;width:100%;max-width:1600px;margin:auto;min-width:0}
+.welcome{display:flex;justify-content:space-between;gap:12px;
+  align-items:center;margin-bottom:20px;flex-wrap:wrap}
+h1{font-size:24px;margin:0 0 5px}
+.subtitle{font-size:13px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.card{
+  background:#fff;border:1px solid var(--border);border-radius:14px;
+  padding:17px;box-shadow:var(--shadow);min-width:0;
+}
+.metric-label{font-size:12px;color:var(--muted);font-weight:650}
+.metric{font-size:25px;font-weight:850;margin:12px 0 5px}
+.metric-note{font-size:11px;color:var(--muted)}
+.blue{color:var(--blue)}
+.green{color:var(--green)}
+.red{color:var(--red)}
+.section{margin-top:18px}
+.section-heading{font-size:16px;font-weight:800;margin:0 0 14px}
+.market-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(260px,1fr);gap:15px}
+.market-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+select,input{
+  border:1px solid var(--border);background:#fff;color:var(--text);
+  padding:11px;border-radius:9px;outline:none;width:100%;
+}
+select:focus,input:focus{border-color:var(--blue)}
+.market-price{font-size:30px;font-weight:850;margin:17px 0 5px}
+.market-change{font-size:12px;color:var(--muted)}
+.chart-wrap{height:245px;margin-top:10px;position:relative}
+canvas{width:100%;height:100%;display:block}
+.chart-label{font-size:11px;color:var(--muted)}
+.live-dot{display:inline-block;width:8px;height:8px;background:#08a36c;
+  border-radius:50%;margin-right:6px}
+.form-row{margin:12px 0}
+.form-row label{display:block;font-size:12px;font-weight:700;
+  color:#65748b;margin-bottom:7px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{
+  border:0;border-radius:9px;padding:12px 14px;font-weight:750;
+  transition:.15s;
+}
+.btn:active{transform:scale(.98)}
+.primary{background:var(--blue);color:#fff}
+.primary:hover{background:var(--deep)}
+.secondary{background:var(--light);color:var(--blue)}
+.outline{border:1px solid var(--border);background:#fff;color:var(--text)}
+.danger{background:#fff0f1;color:var(--red)}
+.full{width:100%}
+.trade-buttons{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}
+.rise{background:#079b68;color:white}
+.fall{background:#e34b59;color:white}
+.note{
+  background:#fff8e8;color:#80602a;border:1px solid #f4e3bd;
+  padding:11px;border-radius:9px;font-size:11px;line-height:1.5;
+  margin-top:12px;
+}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tab{background:#fff;border:1px solid var(--border);padding:10px 14px;
+  border-radius:9px;color:#64738a;font-weight:700;font-size:12px}
+.tab.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.page{display:none}
+.page.active{display:block}
+.table-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:12px;min-width:430px}
+th,td{padding:13px 10px;text-align:left;border-bottom:1px solid var(--border)}
+th{color:var(--muted);font-weight:750}
+.empty{text-align:center;padding:30px;color:var(--muted)}
+.bot-status{display:flex;align-items:center;gap:8px;font-size:12px;
+  color:var(--muted)}
+.switch{accent-color:var(--blue);width:18px;height:18px}
+.stat-box{background:var(--light);border-radius:10px;padding:12px}
+.stat-box b{font-size:19px;display:block;margin-top:5px}
+.footer{margin-top:28px;padding:20px 5px;color:var(--muted);
+  font-size:11px;line-height:1.7;text-align:center}
+.footer a{color:var(--blue);margin:0 7px}
+.mobile-nav{display:none}
+.toast{
+  position:fixed;bottom:25px;left:50%;transform:translateX(-50%);
+  background:#142b4b;color:#fff;padding:12px 18px;border-radius:10px;
+  z-index:30;font-size:13px;display:none;max-width:90%;
+}
+@media(max-width:900px){
+  aside{width:185px}
+  .grid{grid-template-columns:repeat(2,1fr)}
+  .market-grid{grid-template-columns:1fr}
+}
+@media(max-width:620px){
+  header{padding:0 12px}
+  .brand{font-size:18px}
+  aside{display:none}
+  main{padding:15px 12px 85px}
+  .grid{gap:9px}
+  .card{padding:13px}
+  .metric{font-size:21px}
+  h1{font-size:21px}
+  .mobile-nav{
+    display:flex;position:fixed;bottom:0;left:0;right:0;
+    background:#fff;border-top:1px solid var(--border);
+    justify-content:space-around;padding:8px 2px 6px;z-index:20;
+  }
+  .mobile-nav button{border:0;background:none;color:#78859a;
+    font-size:10px;display:flex;flex-direction:column;align-items:center;gap:3px}
+  .mobile-nav button span{font-size:20px}
+  .mobile-nav button.active{color:var(--blue);font-weight:800}
+  .status{font-size:10px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo">D</div>
+    DTraderPro
+  </div>
+  <div class="header-right">
+    <span class="status pill" id="connectionStatus">Connecting...</span>
+    <button class="btn secondary" onclick="showPage('account')">Account</button>
+  </div>
+</header>
+
+<div class="layout">
+<aside>
+  <div class="nav-title">TRADING</div>
+  <div class="nav active" data-page="dashboard" onclick="showPage('dashboard')"><span>⌂</span>Dashboard</div>
+  <div class="nav" data-page="markets" onclick="showPage('markets')"><span>▥</span>Live Markets</div>
+  <div class="nav" data-page="manual" onclick="showPage('manual')"><span>↗</span>Manual Trading</div>
+  <div class="nav" data-page="bots" onclick="showPage('bots')"><span>⚙</span>Bot Trading</div>
+  <div class="nav-title">MY ACTIVITY</div>
+  <div class="nav" data-page="history" onclick="showPage('history')"><span>◷</span>Trade History</div>
+  <div class="nav" data-page="risk" onclick="showPage('risk')"><span>♧</span>Risk Management</div>
+  <div class="nav-title">INFORMATION</div>
+  <div class="nav" data-page="account" onclick="showPage('account')"><span>◎</span>Account</div>
+  <div class="nav" data-page="disclaimer" onclick="showPage('disclaimer')"><span>ⓘ</span>Disclaimer</div>
+  <div class="nav" data-page="about" onclick="showPage('about')"><span>✦</span>About Us</div>
+</aside>
+
+<main>
+<!-- DASHBOARD -->
+<section class="page active" id="dashboard">
+  <div class="welcome">
+    <div>
+      <h1>Welcome to DTraderPro</h1>
+      <div class="subtitle">Your trading dashboard and market workspace.</div>
+    </div>
+    <span class="pill status">● Market monitoring</span>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <div class="metric-label">Paper account balance</div>
+      <div class="metric blue" id="balance">$1,000.00</div>
+      <div class="metric-note">Simulated funds only</div>
+    </div>
+    <div class="card">
+      <div class="metric-label">Total paper profit/loss</div>
+      <div class="metric green" id="totalProfit">$0.00</div>
+      <div class="metric-note">From simulated trades</div>
+    </div>
+    <div class="card">
+      <div class="metric-label">Total paper trades</div>
+      <div class="metric" id="totalTrades">0</div>
+      <div class="metric-note">Completed positions</div>
+    </div>
+    <div class="card">
+      <div class="metric-label">Winning trades</div>
+      <div class="metric green" id="wins">0</div>
+      <div class="metric-note">Paper trading results</div>
+    </div>
+  </div>
+
+  <div class="section market-grid">
+    <div class="card">
+      <div class="market-top">
+        <div class="section-heading">Live Market Overview</div>
+        <span class="chart-label"><span class="live-dot"></span>Deriv feed</span>
+      </div>
+      <div class="form-row">
+        <select id="dashboardSymbol" onchange="changeSymbol(this.value)">
+          <option value="R_10">Volatility 10 Index</option>
+          <option value="R_25">Volatility 25 Index</option>
+          <option value="R_50">Volatility 50 Index</option>
+          <option value="R_75">Volatility 75 Index</option>
+          <option value="R_100">Volatility 100 Index</option>
+          <option value="1HZ10V">Volatility 10 (1s) Index</option>
+          <option value="1HZ25V">Volatility 25 (1s) Index</option>
+          <option value="1HZ50V">Volatility 50 (1s) Index</option>
+          <option value="1HZ75V">Volatility 75 (1s) Index</option>
+          <option value="1HZ100V">Volatility 100 (1s) Index</option>
+        </select>
+      </div>
+      <div class="market-price" id="marketPrice">Waiting for tick...</div>
+      <div class="market-change" id="marketInfo">Live price will appear when connected.</div>
+      <div class="chart-wrap"><canvas id="chart"></canvas></div>
+      <div class="chart-label" id="tickCount">Waiting for market data</div>
+    </div>
+
+    <div class="card">
+      <div class="section-heading">Quick Paper Trade</div>
+      <div class="form-row">
+        <label>Market</label>
+        <select id="quickSymbol" onchange="changeSymbol(this.value)">
+          <option value="R_10">Volatility 10 Index</option>
+          <option value="R_25">Volatility 25 Index</option>
+          <option value="R_50">Volatility 50 Index</option>
+          <option value="R_75">Volatility 75 Index</option>
+          <option value="R_100">Volatility 100 Index</option>
+          <option value="1HZ10V">Volatility 10 (1s)</option>
+          <option value="1HZ100V">Volatility 100 (1s)</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label>Stake (USD)</label>
+        <input type="number" id="quickStake" value="1" min="0.35" step="0.01">
+      </div>
+      <div class="form-row">
+        <label>Duration (ticks)</label>
+        <input type="number" id="quickDuration" value="5" min="1" max="100">
+      </div>
+      <div class="trade-buttons">
+        <button class="btn rise" onclick="placePaperTrade('RISE')">↑ RISE</button>
+        <button class="btn fall" onclick="placePaperTrade('FALL')">↓ FALL</button>
+      </div>
+      <div class="note">Paper trading only. These buttons do not place Deriv contracts or use real funds.</div>
+    </div>
+  </div>
+  <div class="section card">
+    <div class="section-heading">Recent Paper Trades</div>
+    <div class="table-wrap">
+      <table><thead><tr><th>Market</th><th>Direction</th><th>Stake</th><th>Result</th><th>P/L</th></tr></thead>
+      <tbody id="recentTrades"><tr><td colspan="5" class="empty">No trades yet.</td></tr></tbody></table>
+    </div>
+  </div>
+</section>
+
+<!-- MARKETS -->
+<section class="page" id="markets">
+  <div class="welcome"><div><h1>Live Markets</h1><div class="subtitle">Streaming public Deriv tick prices.</div></div></div>
+  <div class="card">
+    <div class="form-row"><label>Select market</label>
+      <select id="marketSymbol" onchange="changeSymbol(this.value)">
+        <option value="R_10">Volatility 10 Index</option>
+        <option value="R_25">Volatility 25 Index</option>
+        <option value="R_50">Volatility 50 Index</option>
+        <option value="R_75">Volatility 75 Index</option>
+        <option value="R_100">Volatility 100 Index</option>
+        <option value="1HZ10V">Volatility 10 (1s) Index</option>
+        <option value="1HZ25V">Volatility 25 (1s) Index</option>
+        <option value="1HZ50V">Volatility 50 (1s) Index</option>
+        <option value="1HZ75V">Volatility 75 (1s) Index</option>
+        <option value="1HZ100V">Volatility 100 (1s) Index</option>
+      </select>
+    </div>
+    <div class="market-price" id="marketPrice2">Waiting for tick...</div>
+    <div class="market-change" id="marketInfo2">Market price</div>
+    <div class="chart-wrap"><canvas id="chart2"></canvas></div>
+    <p class="chart-label">Prices are received from the public market feed. This chart displays recent ticks, not a full historical candlestick chart.</p>
+  </div>
+</section>
+
+<!-- MANUAL -->
+<section class="page" id="manual">
+  <div class="welcome"><div><h1>Manual Trading</h1><div class="subtitle">Practice your decisions using simulated trades.</div></div></div>
+  <div class="market-grid">
+    <div class="card">
+      <div class="section-heading">Trade Setup</div>
+      <div class="form-row"><label>Market</label>
+        <select id="manualSymbol" onchange="changeSymbol(this.value)">
+          <option value="R_10">Volatility 10 Index</option>
+          <option value="R_25">Volatility 25 Index</option>
+          <option value="R_50">Volatility 50 Index</option>
+          <option value="R_75">Volatility 75 Index</option>
+          <option value="R_100">Volatility 100 Index</option>
+          <option value="1HZ10V">Volatility 10 (1s) Index</option>
+          <option value="1HZ100V">Volatility 100 (1s) Index</option>
+        </select>
+      </div>
+      <div class="form-row"><label>Contract direction</label>
+        <div class="two">
+          <button class="btn rise" onclick="placePaperTrade('RISE')">RISE</button>
+          <button class="btn fall" onclick="placePaperTrade('FALL')">FALL</button>
+        </div>
+      </div>
+      <div class="form-row"><label>Stake (USD)</label><input id="manualStake" type="number" value="1" min="0.35" step="0.01"></div>
+      <div class="form-row"><label>Duration in ticks</label><input id="manualDuration" type="number" value="5" min="1" max="100"></div>
+      <button class="btn secondary full" onclick="showPage('risk')">Configure risk limits</button>
+      <div class="note">This is a practice simulator, not an order ticket connected to a Deriv account. Simulated results do not represent actual Deriv payouts.</div>
+    </div>
+    <div class="card">
+      <div class="section-heading">Current Market</div>
+      <div class="market-price" id="manualPrice">Waiting...</div>
+      <div class="market-change" id="manualInfo">Live market price</div>
+      <div class="chart-wrap"><canvas id="chart3"></canvas></div>
+    </div>
+  </div>
+</section>
+
+<!-- BOTS -->
+<section class="page" id="bots">
+  <div class="welcome"><div><h1>Bot Trading Studio</h1><div class="subtitle">Create and test simple automated paper strategies.</div></div></div>
+  <div class="market-grid">
+    <div class="card">
+      <div class="section-heading">Bot Configuration</div>
+      <div class="form-row"><label>Market</label>
+        <select id="botSymbol">
+          <option value="R_10">Volatility 10 Index</option>
+          <option value="R_25">Volatility 25 Index</option>
+          <option value="R_50">Volatility 50 Index</option>
+          <option value="R_75">Volatility 75 Index</option>
+          <option value="R_100">Volatility 100 Index</option>
+          <option value="1HZ10V">Volatility 10 (1s) Index</option>
+          <option value="1HZ100V">Volatility 100 (1s) Index</option>
+        </select>
+      </div>
+      <div class="form-row"><label>Stake per trade (USD)</label><input type="number" id="botStake" value="1" min="0.35" step="0.01"></div>
+      <div class="form-row"><label>Trade duration (ticks)</label><input type="number" id="botDuration" value="5" min="1" max="100"></div>
+      <div class="form-row"><label>Strategy</label>
+        <select id="botStrategy">
+          <option value="momentum">Simple momentum (last tick direction)</option>
+          <option value="alternate">Alternate Rise/Fall</option>
+        </select>
+      </div>
+      <div class="form-row"><label>Maximum paper trades</label><input type="number" id="botMax" value="10" min="1" max="100"></div>
+      <button class="btn primary full" id="botStart" onclick="startBot()">▶ Start Paper Bot</button>
+      <button class="btn danger full" style="margin-top:9px" onclick="stopBot()">■ Stop Bot</button>
+      <div class="note">The bot runs simulated paper trades only. It cannot log in to Deriv or place real contracts.</div>
+    </div>
+    <div class="card">
+      <div class="section-heading">Bot Status</div>
+      <div class="bot-status"><span class="live-dot" id="botDot" style="background:#9aa6b8"></span><b id="botStatus">Stopped</b></div>
+      <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:18px">
+        <div class="stat-box"><span class="metric-label">Bot trades</span><b id="botTrades">0</b></div>
+        <div class="stat-box"><span class="metric-label">Bot profit/loss</span><b id="botProfit">$0.00</b></div>
+      </div>
+      <div class="section" style="font-size:13px;color:var(--muted);line-height:1.8" id="botLog">Configure your strategy and start the paper bot.</div>
+    </div>
+  </div>
+</section>
+
+<!-- HISTORY -->
+<section class="page" id="history">
+  <div class="welcome"><div><h1>Trade History</h1><div class="subtitle">Your locally stored paper trading activity.</div></div>
+    <button class="btn outline" onclick="clearHistory()">Clear History</button>
+  </div>
+  <div class="card table-wrap">
+    <table><thead><tr><th>Time</th><th>Market</th><th>Direction</th><th>Stake</th><th>Entry</th><th>Exit</th><th>Result</th><th>P/L</th></tr></thead>
+    <tbody id="historyTable"><tr><td colspan="8" class="empty">No completed trades.</td></tr></tbody></table>
+  </div>
+</section>
+
+<!-- RISK -->
+<section class="page" id="risk">
+  <div class="welcome"><div><h1>Risk Management</h1><div class="subtitle">Set limits for the paper trading simulator.</div></div></div>
+  <div class="card" style="max-width:600px">
+    <div class="form-row"><label>Maximum stake per trade (USD)</label><input id="maxStake" type="number" value="10" min="0.35" step="0.01"></div>
+    <div class="form-row"><label>Maximum daily paper loss (USD)</label><input id="maxLoss" type="number" value="25" min="1" step="1"></div>
+    <div class="form-row"><label>Maximum open paper trades</label><input id="maxOpen" type="number" value="3" min="1" max="20"></div>
+    <button class="btn primary full" onclick="saveRisk()">Save Risk Settings</button>
+    <div class="note">These limits are enforced only by this browser-based simulator. They are not Deriv account-level controls.</div>
+  </div>
+</section>
+
+<!-- ACCOUNT -->
+<section class="page" id="account">
+  <div class="welcome"><div><h1>Account</h1><div class="subtitle">DTraderPro connection information.</div></div></div>
+  <div class="card" style="max-width:650px">
+    <div class="section-heading">Trading Account Connection</div>
+    <p style="font-size:13px;line-height:1.8;color:var(--muted)">This starter version uses the public Deriv market feed and a local simulated paper account. No Deriv account is currently authenticated.</p>
+    <div class="stat-box"><span class="metric-label">Market data connection</span><b id="accountFeed">Connecting...</b></div>
+    <div class="stat-box" style="margin-top:10px"><span class="metric-label">Trading account</span><b>Paper account only</b></div>
+    <div class="note">Real account connection requires a registered Deriv application, approved redirect URL and secure OAuth/API session handling. Never paste your API token into this page.</div>
+    <p><a href="https://developers.deriv.com/" target="_blank" rel="noopener">Deriv API Developer Documentation ↗</a></p>
+  </div>
+</section>
+
+<!-- DISCLAIMER -->
+<section class="page" id="disclaimer">
+  <div class="welcome"><div><h1>Risk Disclaimer</h1><div class="subtitle">Please read before using this platform.</div></div></div>
+  <div class="card" style="line-height:1.8;font-size:13px">
+    <h3>Trading Risk Warning</h3>
+    Trading financial products, including options and synthetic indices, involves substantial risk. You may lose some or all of your invested capital. Past performance does not guarantee future results.
+    <h3>Educational and Simulation Tool</h3>
+    DTraderPro's paper trading tools are provided for educational and testing purposes. Simulated trades, prices, profits and losses are not actual financial transactions and may not reflect real execution, spreads, prices or payouts.
+    <h3>Market Data</h3>
+    Public market data is requested from Deriv's market data service. Connectivity and data availability are not guaranteed. Always verify information with the relevant provider.
+    <h3>Third-Party Status</h3>
+    DTraderPro is an independent third-party project. Unless separately authorized in writing, it is not owned, operated, sponsored or endorsed by Deriv. Deriv and its product names and trademarks belong to their respective owners.
+    <h3>No Financial Advice</h3>
+    Information and tools on this website are not investment, financial or trading advice. You are responsible for your own decisions and for understanding the risks.
+    <h3>Automated Trading</h3>
+    Automated strategies can make mistakes, experience interruptions and incur losses. Never assume a bot guarantees profit. Test strategies carefully before considering any live deployment.
+    <h3>Acceptance</h3>
+    By using this platform, you acknowledge that trading involves risk and that you use the simulator at your own discretion.
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="page" id="about">
+  <div class="welcome"><div><h1>About DTraderPro</h1><div class="subtitle">A trading and learning workspace.</div></div></div>
+  <div class="card" style="line-height:1.8;font-size:13px">
+    <div class="brand" style="margin-bottom:15px"><div class="logo">D</div>DTraderPro</div>
+    DTraderPro is an independent project designed to bring market monitoring, trading practice, strategy testing and risk awareness into one interface.
+    <h3>Our Features</h3>
+    <ul>
+      <li>Public live market price monitoring.</li>
+      <li>Manual paper trading practice.</li>
+      <li>Automated paper strategy testing.</li>
+      <li>Paper trade history and performance.</li>
+      <li>Risk limit settings.</li>
+    </ul>
+    <p>Contact: Add your official DTraderPro support email before publishing.</p>
+  </div>
+</section>
+
+<footer class="footer">
+  <b>DTraderPro</b> · Independent third-party project.<br>
+  Trading carries risk. No profit is guaranteed. Paper trading is simulated.<br>
+  <a href="#" onclick="showPage('disclaimer');return false">Disclaimer</a>
+  <a href="#" onclick="showPage('about');return false">About</a>
+</footer>
+</main>
+</div>
+
+<div class="mobile-nav">
+  <button class="active" data-page="dashboard" onclick="showPage('dashboard')"><span>⌂</span>Home</button>
+  <button data-page="markets" onclick="showPage('markets')"><span>▥</span>Markets</button>
+  <button data-page="manual" onclick="showPage('manual')"><span>↗</span>Trade</button>
+  <button data-page="bots" onclick="showPage('bots')"><span>⚙</span>Bots</button>
+  <button data-page="account" onclick="showPage('account')"><span>◎</span>Account</button>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+
+/* DTRADERPRO - PUBLIC MARKET FEED + PAPER TRADING
+   This file does not send real trade orders.
+*/
+
+const APP_ID = 1089;
+const WS_URL = `wss://ws.derivws.com/websockets/v3?app_id=${APP_ID}`;
+
+const names = {
+ R_10:"Volatility 10 Index",R_25:"Volatility 25 Index",
+ R_50:"Volatility 50 Index",R_75:"Volatility 75 Index",
+ R_100:"Volatility 100 Index", "1HZ10V":"Volatility 10 (1s) Index",
+ "1HZ25V":"Volatility 25 (1s) Index","1HZ50V":"Volatility 50 (1s) Index",
+ "1HZ75V":"Volatility 75 (1s) Index","1HZ100V":"Volatility 100 (1s) Index"
+};
+
+let socket=null,activeSymbol="R_10",prices=[],latestPrice=null;
+let reconnectTimer=null,feedReady=false,botRunning=false;
+let botTradeCount=0,botProfit=0,botAlternate=0,botLastTick=0;
+let balance=1000,totalProfit=0,totalTrades=0,wins=0;
+let openTrades=[],history=[];
+let risk={maxStake:10,maxLoss:25,maxOpen:3};
+let dailyStartBalance=1000;
+let tickCount=0;
+let lastPrice=0;
+
+const $=id=>document.getElementById(id);
+const money=n=>"$"+Number(n).toFixed(2);
+const safe=(n)=>Number.isFinite(n)?n.toFixed(4):"--";
+
+function toast(message){
+ const el=$("toast");el.textContent=message;el.style.display="block";
+ clearTimeout(toast.timer);
+ toast.timer=setTimeout(()=>el.style.display="none",3500);
+}
+
+function showPage(page){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ const target=$(page);if(target)target.classList.add("active");
+ document.querySelectorAll("[data-page]").forEach(el=>{
+  el.classList.toggle("active",el.dataset.page===page);
+ });
+ setTimeout(drawCharts,80);
+}
+
+function setFeedStatus(text,ok){
+ $("connectionStatus").textContent=text;
+ $("connectionStatus").style.color=ok?"#079b68":"#d28a20";
+ $("accountFeed").textContent=text;
+}
+
+function connectFeed(){
+ clearTimeout(reconnectTimer);
+ try{
+  if(socket)socket.close();
+  setFeedStatus("Connecting...",false);
+  socket=new WebSocket(WS_URL);
+
+  socket.onopen=()=>{
+   feedReady=true;
+   setFeedStatus("Live feed connected",true);
+   subscribe(activeSymbol);
+  };
+  socket.onmessage=event=>{
+   let msg;
+   try{msg=JSON.parse(event.data)}catch(e){return}
+   if(msg.error){console.warn("Deriv feed:",msg.error.message);return}
+   if(msg.msg_type==="tick"&&msg.tick){
+    if(msg.tick.symbol!==activeSymbol)return;
+    receiveTick(Number(msg.tick.quote));
+   }
+  };
+  socket.onerror=()=>setFeedStatus("Feed error",false);
+  socket.onclose=()=>{
+   feedReady=false;
+   setFeedStatus("Reconnecting...",false);
+   reconnectTimer=setTimeout(connectFeed,4000);
+  };
+ }catch(e){
+  setFeedStatus("Feed unavailable",false);
+  reconnectTimer=setTimeout(connectFeed,5000);
+ }
+}
+
+function subscribe(symbol){
+ if(!socket||socket.readyState!==WebSocket.OPEN)return;
+ socket.send(JSON.stringify({forget_all:"ticks"}));
+ socket.send(JSON.stringify({ticks:symbol,subscribe:1}));
+}
+
+function changeSymbol(symbol){
+ if(!names[symbol])return;
+ activeSymbol=symbol;
+ prices=[];latestPrice=null;lastPrice=0;tickCount=0;
+ ["dashboardSymbol","quickSymbol","marketSymbol","manualSymbol"].forEach(id=>{
+  const el=$(id);if(el)el.value=symbol;
+ });
+ $("marketPrice").textContent="Waiting for tick...";
+ $("marketPrice2").textContent="Waiting for tick...";
+ $("manualPrice").textContent="Waiting...";
+ $("marketInfo").textContent=names[symbol];
+ $("marketInfo2").textContent=names[symbol];
+ $("manualInfo").textContent=names[symbol];
+ if(socket&&socket.readyState===WebSocket.OPEN)subscribe(symbol);
+ drawCharts();
+}
+
+function receiveTick(price){
+ if(!Number.isFinite(price))return;
+ lastPrice=latestPrice;
+ latestPrice=price;
+ prices.push(price);
+ if(prices.length>100)prices.shift();
+ tickCount++;
+
+ const value=safe(price);
+ ["marketPrice","marketPrice2","manualPrice"].forEach(id=>$(id).textContent=value);
+ const change=lastPrice?price-lastPrice:0;
+ const text=names[activeSymbol]+" · "+(change>=0?"+":"")+safe(change);
+ ["marketInfo","marketInfo2","manualInfo"].forEach(id=>{
+  $(id).textContent=text;
+  $(id).style.color=change>=0?"#079b68":"#e34b59";
+ });
+ $("tickCount").textContent=tickCount+" live ticks received";
+ settleTrades(price);
+ runBot(price);
+ drawCharts();
+}
+
+function drawCanvas(id){
+ const canvas=$(id);if(!canvas)return;
+ const ctx=canvas.getContext("2d");
+ const rect=canvas.getBoundingClientRect();
+ const w=Math.max(1,rect.width),h=Math.max(1,rect.height);
+ const dpr=window.devicePixelRatio||1;
+ canvas.width=w*dpr;canvas.height=h*dpr;
+ ctx.scale(dpr,dpr);
+ ctx.clearRect(0,0,w,h);
+ for(let i=1;i<4;i++){
+  const y=h*i/4;
+  ctx.strokeStyle="#edf1f7";ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();
+ }
+ if(prices.length<2){
+  ctx.fillStyle="#8995a8";ctx.font="12px Arial";
+  ctx.fillText("Waiting for live market ticks...",12,h/2);
+  return;
+ }
+ const min=Math.min(...prices),max=Math.max(...prices);
+ const range=max-min||1;
+ const pad=12;
+ const points=prices.map((p,i)=>({
+  x:pad+i*(w-pad*2)/(prices.length-1),
+  y:h-pad-(p-min)/range*(h-pad*2)
+ }));
+ ctx.beginPath();
+ points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
+ ctx.lineWidth=2.5;ctx.strokeStyle="#0757c7";ctx.stroke();
+ const last=points[points.length-1];
+ ctx.lineTo(last.x,h);ctx.lineTo(points[0].x,h);ctx.closePath();
+ const grad=ctx.createLinearGradient(0,0,0,h);
+ grad.addColorStop(0,"rgba(7,87,199,.20)");
+ grad.addColorStop(1,"rgba(7,87,199,0)");
+ ctx.fillStyle=grad;ctx.fill();
+ ctx.beginPath();ctx.arc(last.x,last.y,4,0,Math.PI*2);
+ ctx.fillStyle="#0757c7";ctx.fill();
+}
+
+function drawCharts(){
+ ["chart","chart2","chart3"].forEach(drawCanvas);
+}
+window.addEventListener("resize",drawCharts);
+
+function placePaperTrade(direction,source="manual"){
+ const stake=Number(source==="bot"?$("botStake").value:
+  source==="quick"?$("quickStake").value:$("manualStake").value);
+ const duration=Number(source==="bot"?$("botDuration").value:
+  source==="quick"?$("quickDuration").value:$("manualDuration").value);
+ const symbol=source==="bot"?$("botSymbol").value:activeSymbol;
+
+ if(!latestPrice){toast("Wait for a live market price first.");return false}
+ if(!Number.isFinite(stake)||stake<0.35){toast("Enter a valid stake of at least $0.35.");return false}
+ if(stake>risk.maxStake){toast("Stake exceeds your maximum stake limit.");return false}
+ if(!Number.isInteger(duration)||duration<1||duration>100){
+  toast("Duration must be between 1 and 100 ticks.");return false;
+ }
+ if(openTrades.length>=risk.maxOpen){toast("Maximum open paper trades reached.");return false}
+ if(dailyStartBalance-balance>=risk.maxLoss){toast("Daily paper loss limit reached.");return false}
+ if(stake>balance){toast("Insufficient paper balance.");return false}
+
+ balance-=stake;
+ updateStats();
+ const trade={
+  id:Date.now()+Math.random(),
+  symbol,direction,stake,duration,
+  entry:latestPrice,remaining:duration,
+  source
+ };
+ openTrades.push(trade);
+ toast("Paper "+direction+" position opened.");
+ renderOpenTrades();
+ return true;
+}
+
+function settleTrades(price){
+ const completed=[];
+ openTrades.forEach(trade=>{
+  if(trade.symbol!==activeSymbol)return;
+  trade.remaining--;
+  if(trade.remaining<=0)completed.push(trade);
+ });
+ completed.forEach(trade=>{
+  openTrades=openTrades.filter(t=>t.id!==trade.id);
+  const win=trade.direction==="RISE"?price>trade.entry:price<trade.entry;
+  // Illustrative simulator payout, not a Deriv quote.
+  const profit=win?trade.stake*0.8:-trade.stake;
+  const returned=win?trade.stake+profit:0;
+  balance+=returned;
+  totalProfit+=profit;totalTrades++;
+  if(win)wins++;
+  const result={
+   time:new Date().toLocaleTimeString(),
+   symbol:trade.symbol,direction:trade.direction,
+   stake:trade.stake,entry:trade.entry,exit:price,
+   result:win?"WIN":"LOSS",profit,source:trade.source
+  };
+  history.unshift(result);
+  if(history.length>200)history.pop();
+  if(trade.source==="bot"){
+   botTradeCount++;botProfit+=profit;
+   $("botTrades").textContent=botTradeCount;
+   $("botProfit").textContent=money(botProfit);
+  }
+  toast((win?"Paper win: ":"Paper loss: ")+money(profit));
+ });
+ if(completed.length){updateStats();renderHistory();renderOpenTrades();}
+}
+
+function updateStats(){
+ $("balance").textContent=money(balance);
+ $("totalProfit").textContent=money(totalProfit);
+ $("totalProfit").className="metric "+(totalProfit>=0?"green":"red");
+ $("totalTrades").textContent=totalTrades;
+ $("wins").textContent=wins;
+}
+
+function renderHistory(){
+ const html=history.map(t=>`<tr>
+ <td>${t.time}</td><td>${names[t.symbol]||t.symbol}</td>
+ <td>${t.direction}</td><td>${money(t.stake)}</td>
+ <td>${safe(t.entry)}</td><td>${safe(t.exit)}</td>
+ <td class="${t.result==="WIN"?"green":"red"}">${t.result}</td>
+ <td class="${t.profit>=0?"green":"red"}">${money(t.profit)}</td>
+ </tr>`).join("");
+ $("historyTable").innerHTML=html||'<tr><td colspan="8" class="empty">No completed trades.</td></tr>';
+ $("recentTrades").innerHTML=history.slice(0,5).map(t=>`<tr>
+ <td>${names[t.symbol]||t.symbol}</td><td>${t.direction}</td>
+ <td>${money(t.stake)}</td><td>${t.result}</td>
+ <td class="${t.profit>=0?"green":"red"}">${money(t.profit)}</td>
+ </tr>`).join("")||'<tr><td colspan="5" class="empty">No trades yet.</td></tr>';
+}
+
+function renderOpenTrades(){/* Positions settle automatically on their market ticks. */}
+
+function clearHistory(){
+ if(!confirm("Clear your paper trade history?"))return;
+ history=[];renderHistory();toast("History cleared.");
+}
+
+function saveRisk(){
+ const maxStake=Number($("maxStake").value);
+ const maxLoss=Number($("maxLoss").value);
+ const maxOpen=Number($("maxOpen").value);
+ if(maxStake<0.35||maxLoss<=0||maxOpen<1||maxOpen>20){
+  toast("Please enter valid risk settings.");return;
+ }
+ risk={maxStake,maxLoss,maxOpen:Math.floor(maxOpen)};
+ toast("Paper trading risk limits saved.");
+}
+
+/* BOT: only creates paper trades using the current market's tick stream. */
+function startBot(){
+ if(botRunning){toast("Bot is already running.");return}
+ if($("botSymbol").value!==activeSymbol)changeSymbol($("botSymbol").value);
+ if(!latestPrice){toast("Wait for the selected market to provide a tick.");return}
+ botRunning=true;botTradeCount=0;botProfit=0;botLastTick=0;
+ $("botStatus").textContent="Running (paper mode)";
+ $("botDot").style.background="#079b68";
+ $("botLog").textContent="Bot started. Monitoring incoming market ticks.";
+ $("botStart").textContent="Bot Running";
+ toast("Paper bot started.");
+}
+function stopBot(){
+ botRunning=false;
+ $("botStatus").textContent="Stopped";
+ $("botDot").style.background="#9aa6b8";
+ $("botStart").textContent="▶ Start Paper Bot";
+ $("botLog").textContent="Bot stopped. Open paper trades will still settle normally.";
+}
+function runBot(price){
+ if(!botRunning||activeSymbol!==$("botSymbol").value)return;
+ if(botLastTick===tickCount)return;
+ botLastTick=tickCount;
+ const max=Number($("botMax").value)||10;
+ if(botTradeCount>=max){stopBot();$("botLog").textContent="Maximum bot trade count reached.";return}
+ if(openTrades.some(t=>t.source==="bot"))return;
+ let direction;
+ if($("botStrategy").value==="alternate"){
+  direction=botAlternate++%2===0?"RISE":"FALL";
+ }else{
+  if(!lastPrice)return;
+  direction=price>=lastPrice?"RISE":"FALL";
+ }
+ const success=placePaperTrade(direction,"bot");
+ if(success)$("botLog").textContent="Last signal: "+direction+" · "+new Date().toLocaleTimeString();
+}
+
+/* Dashboard quick trade uses the same safe simulator. */
+const originalQuick=window.placePaperTrade;
+window.placePaperTrade=function(direction,source="manual"){
+ if(source==="manual"&&document.querySelector("#dashboard.active"))source="quick";
+ return originalQuick(direction,source);
+};
+
+function init(){
+ renderHistory();
+ updateStats();
+ connectFeed();
+}
+init();
+</script>
+</body>
+</html>
